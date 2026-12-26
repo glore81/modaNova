@@ -1,20 +1,14 @@
-const API_URL = "https://dummyjson.com/products";
-
-// The API gives prices in US dollars; the whole site works in tenge, so we convert with a fixed rate.
-const USD_TO_KZT = 500;
-
-// We are a clothing store, so we show only these categories of the API.
-const CLOTHING_CATEGORIES = ["mens-shirts", "tops", "womens-dresses", "mens-shoes", "womens-shoes"];
+const API_URL = "/api/products";
 
 // One product of the catalogue. Created from one JSON object of the API.
 class Product {
     constructor(data) {
         this.id = data.id;
-        this.name = data.title; // API calls it "title"; we keep "name" so filterProducts works
+        this.name = data.name;
         this.category = data.category;
-        this.price = Math.round(data.price * USD_TO_KZT); // whole tenge
-        this.image = data.thumbnail;      // small photo for the catalogue card
-        this.images = data.images || []; // all photos, for the product page gallery
+        this.price = data.price;
+        this.image = data.image;
+        this.images = data.images || [];
     }
 
     // Returns the HTML string of this product's card (same classes as before, so the CSS still works).
@@ -195,35 +189,34 @@ async function loadProducts() {
     showEmptyState(false);
 
     try {
-        // limit=0 = all products; select = only the fields we need (smaller answer)
-        const response = await fetch(API_URL + "?limit=0&select=title,price,category,thumbnail,images");
-        // fetch does NOT fail on 404/500, so we check the status ourselves.
-        if (!response.ok) {
-            throw new Error("Server answered with status " + response.status);
-        }
+        const response = await fetch(API_URL);
         const data = await response.json();
 
-        products = data.products
-            .map(item => new Product(item))
-            .filter(product => CLOTHING_CATEGORIES.includes(product.category));
+        if (!response.ok) {
+            throw new Error(data.error || "Failed to load products");
+        }
+
+        products = data.map(item => new Product(item));
         isLoaded = true;
 
         hideStatus();
         renderCategoryButtons(products);
         applyFilters();
+
     } catch (error) {
-        // Network is down, or the server returned an error.
-        showError("Could not load products. Check your internet connection and try again.");
+        showError(error.message);
     }
 }
 
 // Loads ONE product by its id (used by the product page). Throws an error if it fails.
 async function fetchProductById(id) {
-    const response = await fetch(API_URL + "/" + id);
-    if (!response.ok) {
-        throw new Error("Server answered with status " + response.status);
-    }
+    const response = await fetch(`${API_URL}/${encodeURIComponent(id)}`);
     const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Product not found");
+    }
+
     return new Product(data);
 }
 

@@ -1,40 +1,46 @@
 let products = [
-    { id: 1, title: "T-shirt", price: 17, category: "mens-shirts" },
-    { id: 2, title: "Dress", price: 30, category: "womens-dresses" },
-    { id: 3, title: "Shoes", price: 40, category: "mens-shoes" }
+    {
+        id: 1,
+        name: "Basic cotton tee",
+        category: "mens-shirts",
+        price: 8670,
+        image: "photo/blacktshirt1.jpg",
+        images: ["photo/blacktshirt1.jpg"]
+    },
+    {
+        id: 2,
+        name: "Relaxed linen shirt",
+        category: "mens-shirts",
+        price: 12450,
+        image: "photo/blacktshirt2.jpg",
+        images: ["photo/blacktshirt2.jpg"]
+    }
 ];
 
-let nextId = 4;
+let nextId = 3;
 
-export function getAll() {
+export function findAll() {
     return products;
 }
 
-export function getById(id) {
+export function findById(id) {
     return products.find(p => p.id === id);
 }
 
 export function create(data) {
-    const product = {
-        id: nextId++,
-        title: data.title,
-        price: data.price,
-        category: data.category
-    };
-
+    const product = { ...data, id: nextId++ };
     products.push(product);
     return product;
 }
 
 export function update(id, data) {
-    const product = getById(id);
+    const product = findById(id);
 
-    if (!product) return null;
+    if (!product) {
+        return null;
+    }
 
-    product.title = data.title;
-    product.price = data.price;
-    product.category = data.category;
-
+    Object.assign(product, data, { id });
     return product;
 }
 

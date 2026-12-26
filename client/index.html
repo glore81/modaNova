@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MODANOVA - Home</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="icon" type="image/png" href="photo/logo.png">
+</head>
+<body class="d-flex flex-column min-vh-100">
+<nav class="navbar navbar-expand-lg custom-navbar py-3" data-bs-theme="dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold tracking-wide" href="index.html">MODANOVA</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto ms-4">
+                <li class="nav-item"><a class="nav-link active fw-bold" href="index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="catalogue.html">Catalogue</a></li>
+                <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+            </ul>
+            <div class="nav-icons d-flex align-items-center gap-3">
+                <button id="themeButton" class="theme-btn">🌙</button>
+                <a href="#" class="nav-icon" title="Profile">
+                    <img src="photo/user.png" alt="User profile">
+                </a>
+                <a href="basket.html" class="nav-icon" title="Cart">
+                    <img src="photo/basket.png" alt="Basket">
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="flex-grow-1 container my-4">
+    <div class="row g-4">
+        <section class="col-12 col-lg-8">
+            <div class="promo-main d-flex flex-column justify-content-between p-4 p-md-5 h-100">
+                <p class="eyebrow mb-0">New season</p>
+                <div>
+                    <h1 class="display-5 fw-bold">Everyday essentials, refined.</h1>
+                    <p class="promo-text">MODANOVA is a contemporary online store offering high-quality basic and trend-focused apparel designed for everyday comfort. Premium fabrics, thoughtful tailoring, and versatile pieces that effortlessly complete your wardrobe.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="catalogue.html" class="btn btn-gold btn-lg">Shop now</a>
+                        <a href="about.html" class="btn btn-outline-gold btn-lg">Our story</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <aside class="col-12 col-lg-4 d-flex flex-column gap-4">
+            <form class="input-group" action="catalogue.html" method="get" role="search">
+                <input type="search" name="q" class="form-control" placeholder="Search products" aria-label="Search products">
+                <button class="btn btn-dark" type="submit">Search</button>
+            </form>
+
+            <a href="catalogue.html" class="promo-card">
+                <img src="photo/blacktshirt1.jpg" alt="Black basic t-shirt">
+                <span class="promo-label">
+                    <span class="eyebrow">Just in</span>
+                    <strong>New arrivals</strong>
+                    <span class="promo-link">Shop the drop &rarr;</span>
+                </span>
+            </a>
+
+            <a href="catalogue.html" class="promo-card">
+                <img src="photo/blacktshirt2.jpg" alt="Black t-shirt on sale">
+                <span class="promo-label">
+                    <span class="eyebrow">Limited time</span>
+                    <strong>Up to 30% off basics</strong>
+                    <span class="promo-link">View sale &rarr;</span>
+                </span>
+            </a>
+        </aside>
+    </div>
+</main>
+
+<footer class="site-footer text-center py-3">
+    <p class="mb-0">© 2026 MODANOVA. All rights reserved. Designed for everyday comfort.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/cart.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="js/ui-effects.js"></script>
+</body>
+</html>

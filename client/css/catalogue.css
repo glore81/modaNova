@@ -1,0 +1,143 @@
+.category-filter {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+}
+
+.category-filter .btn-outline-dark {
+    --bs-btn-color: #1a1a1a;
+    --bs-btn-bg: #ebebeb;
+    --bs-btn-border-color: #ebebeb;
+    --bs-btn-hover-color: #1a1a1a;
+    --bs-btn-hover-bg: #d9d9d9;
+    --bs-btn-hover-border-color: #d9d9d9;
+}
+
+.shop-search {
+    max-width: 360px;
+}
+
+.sort-select {
+    max-width: 220px;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.product-image {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 8px;
+}
+.product-image img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain; /* API photos have different shapes: show the whole product, no cropping */
+    background-color: #fff;
+    padding: 12px;
+    transition: transform 0.3s;
+}
+.product-image:hover img {
+    transform: scale(1.04);
+}
+.badge-sale {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    background-color: #d2b47a;
+    color: #1a1a1a;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.product-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+}
+.product-name {
+    font-size: 0.95rem;
+    font-weight: 500;
+    margin: 0;
+}
+.price {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* Tablet */
+@media (max-width: 992px) {
+    .product-grid { grid-template-columns: repeat(2, 1fr); }
+}
+/* Mobile */
+@media (max-width: 576px) {
+    .product-grid { grid-template-columns: 1fr; }
+    .category-filter { grid-template-columns: repeat(2, 1fr); }
+    .shop-search { max-width: none; }
+    .sort-select { max-width: none; }
+}
+.dark-mode .product-card {
+    background-color: #333;
+    color: white;
+}
+
+.dark-mode .product-card h3,
+.dark-mode .product-card p {
+    color: white;
+}
+
+.dark-mode .form-control {
+    background-color: #333;
+    color: white;
+}
+
+.dark-mode .form-control::placeholder {
+    color: #aaa;
+}
+
+.dark-mode .btn-outline-dark {
+    color: white;
+    border-color: white;
+}
+.dark-mode .category-filter .btn-outline-dark {
+    background-color: #333;
+    color: white;
+    border-color: #555;
+}
+
+.dark-mode .form-control {
+    background-color: #333;
+    color: white;
+    border-color: #555;
+}
+
+.dark-mode .form-control::placeholder {
+    color: #aaa;
+}
+
+.dark-mode .product-card {
+    background-color: #333;
+    color: white;
+}
+
+.dark-mode .sort-select {
+    background-color: #333;
+    color: white;
+    border-color: #555;
+}

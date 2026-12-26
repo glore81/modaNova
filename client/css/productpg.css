@@ -1,0 +1,125 @@
+.product-info {
+    position: sticky;
+    top: 2rem;
+}
+
+.product-info h1 {
+    font-size: 1.85rem;
+    letter-spacing: -0.02em;
+}
+
+.colour {
+    display: flex;
+    gap: 10px;
+}
+
+.colour .white,
+.colour .gray,
+.colour .black {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.colour .white {
+    background-color: #ffffff;
+}
+
+.colour .gray {
+    background-color: #7d7d7d;
+}
+
+.colour .black {
+    background-color: #1a1a1a;
+}
+
+.colour div:hover {
+    transform: scale(1.1);
+}
+
+.colour div.active,
+.colour div:focus {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1a1a1a;
+}
+
+.btn-outline-dark:hover {
+    color: #fff;
+    background-color: #1a1a1a;
+    border-color: #1a1a1a;
+}
+
+.product-details-img {
+    height: 520px;
+    object-fit: cover;
+}
+
+@media (max-width: 576px) {
+    .product-details-img {
+        height: 380px;
+    }
+}
+
+.colour .selected {
+    outline: 3px solid gold;
+    outline-offset: 3px;
+}
+
+.thumbnail {
+    cursor: pointer;
+}
+
+.thumbnail:hover {
+    opacity: 0.7;
+}
+
+#mainImage {
+    max-width: 450px;
+    display: block;
+    margin: auto;
+}
+
+.dark-mode .product-info .btn-outline-dark {
+    color: white;
+    border-color: #777;
+    background-color: #333;
+}
+
+.dark-mode .product-info .btn-dark {
+    background-color: #555;
+    color: white;
+}
+
+.dark-mode .btn-gold {
+    background-color: #d4af67;
+    color: black;
+}
+
+.dark-mode .shop-search .form-control {
+    background-color: #333;
+    color: white;
+    border-color: #555;
+}
+
+.dark-mode .shop-search .form-control::placeholder {
+    color: #aaa;
+}
+
+.dark-mode .product-info .text-muted {
+    color: #ccc !important;
+}
+
+.dark-mode .product-info .text-dark {
+    color: white !important;
+}
+
+.dark-mode .product-info .bg-light-subtle {
+    background-color: #333 !important;
+    color: white;
+}
+
+.dark-mode .product-info .bg-light-subtle p {
+    color: white !important;
+}

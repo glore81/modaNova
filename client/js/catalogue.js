@@ -8,7 +8,7 @@ class Product {
         this.category = data.category;
         this.price = data.price;
         this.image = data.image;
-        this.images = data.images || [];
+        this.images = data.images || []; // all photos, for the product page gallery
     }
 
     // Returns the HTML string of this product's card (same classes as before, so the CSS still works).
@@ -22,6 +22,10 @@ class Product {
       <div class="product-info">
         <h2 class="product-name">${name}</h2>
         <p class="price">${formatPrice(this.price)}</p>
+      </div>
+      <div class="d-flex gap-2 mt-auto">
+        <button type="button" class="btn btn-outline-dark btn-sm flex-fill" data-action="edit">Edit</button>
+        <button type="button" class="btn btn-outline-danger btn-sm flex-fill" data-action="delete">Delete</button>
       </div>
     </article>`;
     }
@@ -185,39 +189,27 @@ function applyFilters() {
 
 // Loads the products from the API: loading -> success or error.
 async function loadProducts() {
+    isLoaded = false;
+    renderProducts([]);
     showLoading();
     showEmptyState(false);
 
     try {
-        const response = await fetch(API_URL);
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.error || "Failed to load products");
-        }
-
-        products = data.map(item => new Product(item));
+        products = (await requestProducts()).map(item => new Product(item));
         isLoaded = true;
 
         hideStatus();
         renderCategoryButtons(products);
         applyFilters();
-
     } catch (error) {
+        // Network is down, or the server returned an error.
         showError(error.message);
     }
 }
 
 // Loads ONE product by its id (used by the product page). Throws an error if it fails.
 async function fetchProductById(id) {
-    const response = await fetch(`${API_URL}/${encodeURIComponent(id)}`);
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.error || "Product not found");
-    }
-
-    return new Product(data);
+    return new Product(await requestProducts(id));
 }
 
 function init() {
@@ -262,7 +254,93 @@ function init() {
         applyFilters();
     });
 
+    initEditor();
     loadProducts(); // load once when the page opens
 }
 
 document.addEventListener("DOMContentLoaded", init);
+
+async function requestProducts(id, method = "GET", body) {
+    const url = id == null ? API_URL : API_URL + "/" + encodeURIComponent(id);
+    const options = { method };
+    if (body) {
+        options.headers = { "Content-Type": "application/json" };
+        options.body = JSON.stringify(body);
+    }
+    const response = await fetch(url, options);
+    if (response.status === 204) return;
+    const data = await response.json();
+    if (!response.ok) throw new Error(response.status + " — " + (data.error || data.message || response.statusText));
+    return data;
+}
+
+function initEditor() {
+    const dialog = document.querySelector("#editor");
+    const form = document.querySelector("#product-form");
+    const feedback = document.querySelector("#product-feedback");
+    const errorBox = form.querySelector("[role=alert]");
+    const save = form.querySelector("[type=submit]");
+    let editingId;
+    dialog.addEventListener("cancel", event => {
+        if (save.disabled) event.preventDefault();
+    });
+
+    function openEditor(product) {
+        editingId = product?.id;
+        form.reset();
+        errorBox.textContent = feedback.textContent = "";
+        form.querySelector("h2").textContent = product ? "Edit product" : "Add product";
+        if (product) {
+            for (const field of ["name", "price", "category", "image"]) {
+                form.elements[field].value = product[field];
+            }
+            form.elements.images.value = product.images.filter(src => src !== product.image).join("\n");
+        }
+        dialog.showModal();
+    }
+
+    document.querySelector("#new-product").onclick = () => openEditor();
+    document.querySelector("#cancel").onclick = () => dialog.close();
+    document.querySelector("#product-grid").addEventListener("click", async event => {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+        const id = Number(button.closest("article").dataset.id);
+        const product = products.find(item => item.id === id);
+        if (button.dataset.action === "edit") return openEditor(product);
+        if (!confirm("Delete " + product.name + "?")) return;
+        button.disabled = true;
+        try {
+            await requestProducts(id, "DELETE");
+            feedback.textContent = "Product deleted.";
+            await loadProducts();
+        } catch (error) {
+            feedback.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    form.onsubmit = async event => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(form));
+        data.price = Number(data.price);
+        data.image = data.image.trim();
+        data.images = [data.image, ...data.images.split("\n").map(s => s.trim()).filter(Boolean)];
+        errorBox.textContent = "";
+        save.disabled = true;
+        document.querySelector("#cancel").disabled = true;
+        try {
+            await requestProducts(editingId, editingId == null ? "POST" : "PUT", data);
+            dialog.close();
+            feedback.textContent = "Product saved.";
+            state.query = document.querySelector("#search-input").value = "";
+            state.category = "all";
+            await loadProducts();
+        } catch (error) {
+            errorBox.textContent = error.message;
+        } finally {
+            save.disabled = false;
+            document.querySelector("#cancel").disabled = false;
+        }
+    };
+}

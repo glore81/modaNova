@@ -233,7 +233,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const btnHeart = document.querySelector('button[title="Add to wishlist"]');
     let wishlist = [];
     try {
         wishlist = JSON.parse(localStorage.getItem('modanova_wishlist')) || [];

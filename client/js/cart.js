@@ -11,20 +11,7 @@ class ShoppingCart {
                 this.items = [];
             }
         } else {
-            this.items = [
-                {
-                    name: "Basic cotton tee",
-                    price: 8670,
-                    image: "photo/blacktshirt1.jpg",
-                    quantity: 1
-                },
-                {
-                    name: "Relaxed linen shirt",
-                    price: 12450,
-                    image: "photo/blacktshirt2.jpg",
-                    quantity: 2
-                }
-            ];
+            this.items = [];
             localStorage.setItem('modanova_cart', JSON.stringify(this.items));
         }
     }
@@ -230,39 +217,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     btnAddBasket.style.borderColor = '';
                 }, 1000);
             }
-        });
-    }
-
-    let wishlist = [];
-    try {
-        wishlist = JSON.parse(localStorage.getItem('modanova_wishlist')) || [];
-    } catch (e) {
-        wishlist = [];
-    }
-
-    if (btnHeart) {
-        const titleElement = document.querySelector('.product-info h1');
-        if (titleElement && wishlist.includes(titleElement.innerText.trim())) {
-            btnHeart.innerText = '♥';
-            btnHeart.style.color = '#dc3545';
-        }
-
-        btnHeart.addEventListener('click', () => {
-            if (!titleElement) return;
-            const productName = titleElement.innerText.trim();
-            const itemIndex = wishlist.indexOf(productName);
-
-            if (itemIndex === -1) {
-                wishlist.push(productName);
-                btnHeart.innerText = '♥';
-                btnHeart.style.color = '#dc3545';
-            } else {
-                wishlist.splice(itemIndex, 1);
-                btnHeart.innerText = '♡';
-                btnHeart.style.color = '';
-            }
-
-            localStorage.setItem('modanova_wishlist', JSON.stringify(wishlist));
         });
     }
 });

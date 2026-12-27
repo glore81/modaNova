@@ -1,4 +1,4 @@
-import * as Product from "../models/product.model.js";
+import * as Product from "../models/productModel.js";
 
 export function list(req, res) {
     let products = Product.findAll();

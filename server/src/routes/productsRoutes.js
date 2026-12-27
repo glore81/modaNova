@@ -1,6 +1,6 @@
 import express from "express";
-import * as Controller from "../controllers/products.controller.js";
-import validateId from "../middleware/validateId.js";
+import * as Controller from "../controllers/productController.js";
+import { validateId } from "../middleware/validateId.js";
 
 const router = express.Router();
 

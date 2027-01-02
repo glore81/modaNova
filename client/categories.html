@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ModaNova | Categories</title>
+<style>body{max-width:740px;margin:6vh auto;padding:0 18px;font:16px/1.6 system-ui;color:#203333;background:#faf9f5}h1{font:44px Georgia}button,input{font:inherit;padding:8px;border:1px solid #abbab7;border-radius:5px;background:white;max-width:100%;box-sizing:border-box}button{cursor:pointer}button:hover,button.primary{background:#174a43;color:white}form,li{display:flex;gap:8px;align-items:end;flex-wrap:wrap}label{display:grid}li{border-top:1px solid #ccc;padding:14px 0;align-items:center}li span{flex:1;overflow-wrap:anywhere}ul{padding:0}output{display:block;color:#92391f;margin:12px 0}small{color:#17645a}a{color:inherit}</style>
+<small>MODANOVA &nbsp; / &nbsp; CATALOGUE</small><h1>Categories</h1>
+<form><label>Name<input required id="titleInput"></label><label>Slug<input required id="slugInput"></label><button class="primary" id="save">Create</button><button type="reset">Clear</button></form>
+<output role="status"></output><ul></ul><button id="refresh">Reload</button>
+<hr><h2>Price preview</h2><label>Amount in KZT<input type="number" min="0" value="10000" id="amount"></label><p id="rates"></p><small>Rates by <a href="https://www.exchangerate-api.com">ExchangeRate-API</a></small>
+<script>
+const $=s=>document.querySelector(s), form=$('form'), info=$('output'), path='/api/categories';
+let editId=null;
+async function api(url,method='GET',data){
+ const res=await fetch(url,{method,headers:data?{'Content-Type':'application/json'}:{},body:JSON.stringify(data)});
+ if(res.status===204)return;
+ const x=await res.json();
+ if(!res.ok)throw Error(res.status+' · '+(x.error||'Request failed'));
+ return x;
+}
+form.onreset=()=>{editId=null;$('#save').textContent='Create'};
+async function load(){
+ info.textContent='Loading…';
+ try{
+ const list=await api(path);
+ $('ul').replaceChildren(...list.map(x=>{
+ const li=document.createElement('li'),label=document.createElement('span'),edit=document.createElement('button'),del=document.createElement('button');
+ label.textContent=x.name+' · '+x.slug;
+ edit.textContent='Edit';del.textContent='Delete';
+ edit.onclick=async()=>{try{const row=await api(path+'/'+x.id);editId=row.id;$('#titleInput').value=row.name;$('#slugInput').value=row.slug;$('#save').textContent='Update';$('#titleInput').focus()}catch(e){info.textContent=e.message}};
+ del.onclick=async()=>{if(confirm('Delete '+x.name+'?'))try{await api(path+'/'+x.id,'DELETE');if(editId===x.id)form.reset();await load()}catch(e){info.textContent=e.message}};
+ li.append(label,edit,del);return li;
+ }));info.textContent=list.length?'':'No categories yet.';
+ }catch(e){info.textContent=e.message}
+}
+form.onsubmit=async e=>{e.preventDefault();$('#save').disabled=true;try{
+ await api(path+(editId?'/'+editId:''),editId?'PUT':'POST',{name:$('#titleInput').value.trim(),slug:$('#slugInput').value.trim()});form.reset();await load()
+ }catch(e){info.textContent=e.message}finally{$('#save').disabled=false}};
+$('#refresh').onclick=load;load();
+api('/api/exchange-rates').then(x=>{
+ const show=()=>{$('#rates').textContent=['USD','EUR'].map(k=>(Number($('#amount').value)*x.rates[k]).toFixed(2)+' '+k).join(' · ')};
+ $('#amount').oninput=show;show()
+}).catch(e=>$('#rates').textContent=e.message);
+</script></html>

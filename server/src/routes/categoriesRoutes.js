@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { validateId } from '../middleware/validateId.js';
-import * as categories from '../../../../ModaNova-Mansur-Kit/reference/server/src/controllers/categoryController.js';
+import * as categories from '../controllers/categoryController.js';
 
 const router = Router();
 router.param('id', (req, res, next, value) => {

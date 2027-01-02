@@ -7,6 +7,18 @@
     {
       "key": "baseUrl",
       "value": "http://localhost:3000"
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "demoCategoryId",
+      "value": ""
+    },
+    {
+      "key": "demoCategorySlug",
+      "value": ""
     }
   ],
   "item": [
@@ -58,6 +70,15 @@
             "url": "{{baseUrl}}/api/products"
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('productId', '');"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
@@ -151,6 +172,271 @@
             "method": "DELETE",
             "url": "{{baseUrl}}/api/products/{{productId}}"
           }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Get all categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories"
+          }
+        },
+        {
+          "name": "Invalid category ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories/abc"
+          }
+        },
+        {
+          "name": "Missing category name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slug\":\"invalid-test\"}"
+            },
+            "url": "{{baseUrl}}/api/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slug\":\"{{demoCategorySlug}}\",\"name\":\"Test hoodies\"}"
+            },
+            "url": "{{baseUrl}}/api/categories"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('demoCategoryId', '');",
+                  "pm.collectionVariables.set('demoCategorySlug', 'demo-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('demoCategoryId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slug\":\"{{demoCategorySlug}}\",\"name\":\"Test hoodies\"}"
+            },
+            "url": "{{baseUrl}}/api/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get category by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories/{{demoCategoryId}}"
+          }
+        },
+        {
+          "name": "Invalid category name",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slug\":\"{{demoCategorySlug}}\",\"name\":\"  \"}"
+            },
+            "url": "{{baseUrl}}/api/categories/{{demoCategoryId}}"
+          }
+        },
+        {
+          "name": "Update category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slug\":\"{{demoCategorySlug}}\",\"name\":\"Updated hoodies\"}"
+            },
+            "url": "{{baseUrl}}/api/categories/{{demoCategoryId}}"
+          }
+        },
+        {
+          "name": "Get updated category",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories/{{demoCategoryId}}"
+          }
+        },
+        {
+          "name": "Delete category",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/categories/{{demoCategoryId}}"
+          }
+        },
+        {
+          "name": "Category not found",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories/{{demoCategoryId}}"
+          }
+        },
+        {
+          "name": "Delete missing category",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/categories/{{demoCategoryId}}"
+          }
+        },
+        {
+          "name": "Update missing category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slug\":\"{{demoCategorySlug}}\",\"name\":\"Test hoodies\"}"
+            },
+            "url": "{{baseUrl}}/api/categories/{{demoCategoryId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "External API",
+      "item": [
+        {
+          "name": "Get exchange rates",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/exchange-rates"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Manual tests",
+      "item": [
+        {
+          "name": "Database unavailable",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 500', function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Exchange rates unavailable",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/exchange-rates"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 502', function () {",
+                  "    pm.response.to.have.status(502);",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

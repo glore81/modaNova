@@ -1,5 +1,8 @@
 const API_URL = "/api/products";
 
+// Fixed list of categories: used for the category filter and the product form.
+const CATEGORIES = ["mens-shirts", "womens-dresses", "trousers", "outerwear", "shoes", "accessories"];
+
 // One product of the catalogue. Created from one JSON object of the API.
 class Product {
     constructor(data) {
@@ -53,14 +56,10 @@ function formatPrice(price) {
     return price.toLocaleString("ru-RU") + " ₸";
 }
 
-// Returns a NEW array with the products that match the search text and the category.
-function filterProducts(list, query, category) {
+// Returns a NEW array with the products that match the search text (the category is filtered by the server).
+function filterProducts(list, query) {
     const text = query.trim().toLowerCase();
-    return list.filter(function (product) {
-        const matchesCategory = category === "all" || product.category === category;
-        const matchesQuery = product.name.toLowerCase().includes(text);
-        return matchesCategory && matchesQuery;
-    });
+    return list.filter(product => product.name.toLowerCase().includes(text));
 }
 
 // Returns a sorted COPY of the list. The original array stays unchanged.
@@ -146,62 +145,48 @@ function hideStatus() {
     box.innerHTML = "";
 }
 
-// Builds the category buttons from the loaded products: "All" + one button per category.
-function renderCategoryButtons(list) {
-    const container = document.getElementById("category-filter");
-    const categories = [...new Set(list.map(product => product.category))];
-
-    container.innerHTML = "";
-    for (const category of ["all", ...categories]) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "btn text-capitalize";
-        button.dataset.category = category;
-        button.textContent = category === "all" ? "All" : category.replaceAll("-", " "); // "mens-shirts" -> "mens shirts"
-        container.append(button);
-    }
-
-    // If the remembered category no longer exists, go back to "All".
-    if (!categories.includes(state.category)) {
-        state.category = "all";
-    }
-    setActiveButton(state.category);
+// "mens-shirts" -> "mens shirts"
+function formatCategory(category) {
+    return category.replaceAll("-", " ");
 }
 
-// Dark button = active category, outline = inactive.
-function setActiveButton(category) {
-    document.querySelectorAll("#category-filter button").forEach(function (button) {
-        const isActive = button.dataset.category === category;
-        button.classList.toggle("btn-dark", isActive);
-        button.classList.toggle("btn-outline-dark", !isActive);
-    });
+// Adds all categories from the fixed list to a <select>.
+function addCategoryOptions(select) {
+    for (const category of CATEGORIES) {
+        select.add(new Option(formatCategory(category), category));
+    }
 }
 
-// One pipeline: filter (category + search) -> sort -> draw.
+// One pipeline: filter by search -> sort -> draw.
 function applyFilters() {
     if (!isLoaded) return; // nothing to show until the products arrive
 
-    const filtered = filterProducts(products, state.query, state.category);
+    const filtered = filterProducts(products, state.query);
     const sorted = sortProducts(filtered, state.sort);
     renderProducts(sorted);
     showEmptyState(sorted.length === 0);
 }
 
-// Loads the products from the API: loading -> success or error.
+// Loads the products of the selected category from the API: loading -> success or error.
 async function loadProducts() {
+    const category = state.category;
+    const query = category === "all" ? "" : "?category=" + encodeURIComponent(category);
+    document.getElementById("category-filter").value = category;
     isLoaded = false;
     renderProducts([]);
     showLoading();
     showEmptyState(false);
 
     try {
-        products = (await requestProducts()).map(item => new Product(item));
+        const data = await requestProducts(null, "GET", null, query);
+        if (category !== state.category) return; // another category was selected while loading
+        products = data.map(item => new Product(item));
         isLoaded = true;
 
         hideStatus();
-        renderCategoryButtons(products);
         applyFilters();
     } catch (error) {
+        if (category !== state.category) return;
         // Network is down, or the server returned an error.
         showError(error.message);
     }
@@ -245,13 +230,11 @@ function init() {
         });
     }
 
-    // Category buttons are created after loading, so we listen on their container (event delegation).
-    categoryFilter.addEventListener("click", function (event) {
-        const button = event.target.closest("button");
-        if (!button) return;
-        state.category = button.dataset.category;
-        setActiveButton(state.category);
-        applyFilters();
+    // Category select: the server returns only the products of the chosen category.
+    addCategoryOptions(categoryFilter);
+    categoryFilter.addEventListener("change", function () {
+        state.category = categoryFilter.value;
+        loadProducts(); // GET /api/products?category=...
     });
 
     initEditor();
@@ -260,8 +243,8 @@ function init() {
 
 document.addEventListener("DOMContentLoaded", init);
 
-async function requestProducts(id, method = "GET", body) {
-    const url = id == null ? API_URL : API_URL + "/" + encodeURIComponent(id);
+async function requestProducts(id, method = "GET", body, query = "") {
+    const url = (id == null ? API_URL : API_URL + "/" + encodeURIComponent(id)) + query;
     const options = { method };
     if (body) {
         options.headers = { "Content-Type": "application/json" };
@@ -280,6 +263,7 @@ function initEditor() {
     const feedback = document.querySelector("#product-feedback");
     const errorBox = form.querySelector("[role=alert]");
     const save = form.querySelector("[type=submit]");
+    addCategoryOptions(form.elements.category);
     let editingId;
     let originalData;
     dialog.addEventListener("cancel", event => {

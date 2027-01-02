@@ -56,6 +56,10 @@
             <input type="search" id="search-input" name="q" class="form-control" placeholder="Search products" aria-label="Search products">
             <button class="btn btn-dark" type="submit">Search</button>
         </form>
+        <!-- Other options are added by js/catalogue.js from the CATEGORIES list -->
+        <select id="category-filter" class="form-select sort-select text-capitalize" aria-label="Filter by category">
+            <option value="all">All categories</option>
+        </select>
         <select id="sort-select" class="form-select sort-select" aria-label="Sort products">
             <option value="default">Sort: default</option>
             <option value="price-asc">Price: low to high</option>
@@ -63,13 +67,11 @@
         </select>
     </div>
 
-    <!-- Buttons are created by js/catalogue.js from the API categories -->
-    <div class="category-filter mb-4" id="category-filter"></div>
     <dialog id="editor" aria-labelledby="editor-title" class="border-0 rounded-3 shadow p-4" style="width:min(420px,95vw)">
         <form id="product-form">
             <h2 id="editor-title" class="h4 mb-3"></h2>
             <label class="d-block mb-2">Name<input class="form-control" name="name" required></label>
-            <label class="d-block mb-2">Category<input class="form-control" name="category" required></label>
+            <label class="d-block mb-2">Category<select class="form-select text-capitalize" name="category" required><option value="">Choose a category</option></select></label>
             <label class="d-block mb-2">Price (₸)<input class="form-control" name="price" type="number" min="0" required></label>
             <label class="d-block mb-2">Cover image<input class="form-control" name="image" placeholder="photo/blacktshirt1.jpg" required></label>
             <label class="d-block mb-3">Extra images, one per line<textarea class="form-control" name="images"></textarea></label>

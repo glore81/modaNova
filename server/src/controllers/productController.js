@@ -1,5 +1,8 @@
 import * as Product from "../models/productModel.js";
 
+// Allowed categories. Keep the same list in client/js/catalogue.js.
+const CATEGORIES = ["mens-shirts", "womens-dresses", "trousers", "outerwear", "shoes", "accessories"];
+
 export function list(req, res) {
     let products = Product.findAll();
 
@@ -34,8 +37,7 @@ function isValid(data) {
     return data &&
         typeof data.name === "string" &&
         data.name.trim() !== "" &&
-        typeof data.category === "string" &&
-        data.category.trim() !== "" &&
+        CATEGORIES.includes(data.category) &&
         typeof data.price === "number" &&
         data.price >= 0 &&
         typeof data.image === "string" &&

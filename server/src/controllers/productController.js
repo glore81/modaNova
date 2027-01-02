@@ -1,28 +1,23 @@
 import * as Product from "../models/productModel.js";
 
+export async function list(req, res) {
+    const page = Number(req.query.page ?? 1);
+    const limit = Number(req.query.limit ?? 10);
 
-export function list(req, res) {
-    let products = Product.findAll();
-
-    if (req.query.category) {
-        products = products.filter(
-            p => p.category === req.query.category
-        );
+    if (!Number.isInteger(page) || page <= 0 ||
+        !Number.isInteger(limit) || limit <= 0) {
+        return res.status(400).json({ error: "Invalid pagination" });
     }
 
-    if (req.query.search) {
-        products = products.filter(
-            p => p.name.toLowerCase().includes(
-                String(req.query.search).toLowerCase()
-            )
-        );
-    }
+    const products = await Product.findAll(page, limit);
 
     return res.status(200).json(products);
 }
 
 export async function getOne(req, res) {
-    const product = await Product.findById(Number(req.params.id));
+    const id = Number(req.params.id);
+
+    const product = await Product.findById(id);
 
     if (!product) {
         return res.status(404).json({ error: "Product not found" });
@@ -60,13 +55,13 @@ export async function create(req, res) {
 }
 
 export async function update(req, res) {
+    const id = Number(req.params.id);
+
     if (!isValid(req.body)) {
         return res.status(400).json({ error: "Invalid data" });
     }
 
-const product = await Product.update(
-        Number(req.params.id), req.body
-    );
+    const product = await Product.update(id, req.body);
 
     if (!product) {
         return res.status(404).json({ error: "Product not found" });
@@ -78,13 +73,11 @@ const product = await Product.update(
 export async function remove(req, res) {
     const id = Number(req.params.id);
 
-    const product = await Product.findById(id);
+    const product = await Product.remove(id);
 
     if (!product) {
         return res.status(404).json({ error: "Product not found" });
     }
-
-    await Product.remove(id);
 
     return res.sendStatus(204);
 }

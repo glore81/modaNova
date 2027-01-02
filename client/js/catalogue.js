@@ -281,9 +281,18 @@ function initEditor() {
     const errorBox = form.querySelector("[role=alert]");
     const save = form.querySelector("[type=submit]");
     let editingId;
+    let originalData;
     dialog.addEventListener("cancel", event => {
         if (save.disabled) event.preventDefault();
     });
+
+    function readForm() {
+        const data = Object.fromEntries(new FormData(form));
+        data.price = Number(data.price);
+        data.image = data.image.trim();
+        data.images = [data.image, ...data.images.split("\n").map(s => s.trim()).filter(Boolean)];
+        return data;
+    }
 
     function openEditor(product) {
         editingId = product?.id;
@@ -296,6 +305,7 @@ function initEditor() {
             }
             form.elements.images.value = product.images.filter(src => src !== product.image).join("\n");
         }
+        originalData = JSON.stringify(readForm());
         dialog.showModal();
     }
 
@@ -322,10 +332,13 @@ function initEditor() {
 
     form.onsubmit = async event => {
         event.preventDefault();
-        const data = Object.fromEntries(new FormData(form));
-        data.price = Number(data.price);
-        data.image = data.image.trim();
-        data.images = [data.image, ...data.images.split("\n").map(s => s.trim()).filter(Boolean)];
+        const data = readForm();
+        // Editing without real changes: close the form, do not send a request.
+        if (editingId != null && JSON.stringify(data) === originalData) {
+            dialog.close();
+            feedback.textContent = "No changes to save.";
+            return;
+        }
         errorBox.textContent = "";
         save.disabled = true;
         document.querySelector("#cancel").disabled = true;

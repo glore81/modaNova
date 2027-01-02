@@ -1,7 +1,5 @@
 import * as Product from "../models/productModel.js";
 
-// Allowed categories. Keep the same list in client/js/catalogue.js.
-const CATEGORIES = ["mens-shirts", "womens-dresses", "trousers", "outerwear", "shoes", "accessories"];
 
 export function list(req, res) {
     let products = Product.findAll();
@@ -23,8 +21,8 @@ export function list(req, res) {
     return res.status(200).json(products);
 }
 
-export function getOne(req, res) {
-    const product = Product.findById(Number(req.params.id));
+export async function getOne(req, res) {
+    const product = await Product.findById(Number(req.params.id));
 
     if (!product) {
         return res.status(404).json({ error: "Product not found" });
@@ -37,30 +35,36 @@ function isValid(data) {
     return data &&
         typeof data.name === "string" &&
         data.name.trim() !== "" &&
-        CATEGORIES.includes(data.category) &&
-        typeof data.price === "number" &&
+        typeof data.category === "string" &&
+        data.category.trim() !== "" &&
+        Number.isInteger(data.price) &&
         data.price >= 0 &&
         typeof data.image === "string" &&
+        data.image.trim() !== "" &&
         Array.isArray(data.images) &&
-        data.images.every(img => typeof img === "string");
+        data.images.every(img =>
+            typeof img === "string" && img.trim() !== ""
+        );
 }
 
-export function create(req, res) {
+export async function create(req, res) {
     if (!isValid(req.body)) {
         return res.status(400).json({ error: "Invalid data" });
     }
 
-    const product = Product.create(req.body);
+    const product = await Product.create(req.body);
 
-    return res.status(201).json(product);
+    return res.status(201)
+        .location(`/api/products/${product.id}`)
+        .json(product);
 }
 
-export function update(req, res) {
+export async function update(req, res) {
     if (!isValid(req.body)) {
         return res.status(400).json({ error: "Invalid data" });
     }
 
-    const product = Product.update(
+const product = await Product.update(
         Number(req.params.id), req.body
     );
 
@@ -71,14 +75,16 @@ export function update(req, res) {
     return res.status(200).json(product);
 }
 
-export function remove(req, res) {
+export async function remove(req, res) {
     const id = Number(req.params.id);
 
-    if (!Product.findById(id)) {
+    const product = await Product.findById(id);
+
+    if (!product) {
         return res.status(404).json({ error: "Product not found" });
     }
 
-    Product.remove(id);
+    await Product.remove(id);
 
     return res.sendStatus(204);
 }
